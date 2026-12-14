@@ -44,12 +44,12 @@ def add_expenses(date, amount, category, subcategory="", note=""):
 
 
 @mcp.tool
-def list_expenses():
+def list_expenses(start_date, end_date):
     '''List all expense entries from the database.'''
 
     with sqlite3.connect(DB_PATH) as c:
         # Fetch all expenses in insertion order
-        cur = c.execute("SELECT * FROM expenses ORDER BY id ASC")
+        cur = c.execute("SELECT * FROM expenses WHERE date BETWEEN ? AND ? ORDER BY id ASC", (start_date, end_date))
 
         # Get column names
         cols = [d[0] for d in cur.description]
@@ -57,6 +57,26 @@ def list_expenses():
         # Convert rows into dictionaries
         return [dict(zip(cols, r)) for r in cur.fetchall()]
 
+@mcp.tool
+def summarize(start_date, end_date, category=None):
+    '''Summarize expenses by categpry within an inclusive date range'''
+    with sqlite3.connect(DB_PATH) as c:
+        query = (
+            '''
+            SELECT category, SUM(amount) AS total_amount
+            FROM expenses 
+            WHERE date BETWEEN ? AND ?
+            '''
+        )
+        params = [start_date, end_date]
+        if category:
+            query += 'AND category = ?'
+            params.append(category)
+
+        query += ' GROUP BY category ORDER BY category ASC'
+        curr = c.execute(query, params)
+        cols = [d[0] for d in curr.description]
+        return [dict(zip(cols,r)) for r in curr.fetchall()]
 
 # Start the MCP server when this file runs directly
 if __name__ == '__main__':
