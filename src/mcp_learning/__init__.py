@@ -1,8 +1,9 @@
+# it is a sample mcp server
 from fastmcp import FastMCP
 import random
 
 # create a fastmcp server instance
-mcp = FastMCP(name='Demo Server')
+mcp = FastMCP(name='Demo-server')
 
 @mcp.tool
 def roll_dice(n_dice: int = 1) -> list[int]:
