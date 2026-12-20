@@ -27,6 +27,10 @@ SERVERS = {
             "run",
             "C:/Users/krish/OneDrive/Desktop/MCP-Learning/expense_tracker_server.py"
             ]
+    },
+    'RemoteServer':{
+        "transport": 'streamable-http',
+        "url": 'https://sample-remote-server.fastmcp.app/mcp'
     }
 }
 
@@ -46,30 +50,41 @@ async def main():
         llm = ChatGroq(model='openai/gpt-oss-20b')
         llm_with_tools = llm.bind_tools(tools)
 
-        prompt = 'roll me a dice and tell me the number and summarize my expenses in november'
-        response = await llm_with_tools.ainvoke(prompt)
-        # print(response)
+        prompt = 'roll me a dice, add me an expense of 100rs for grocery for 20 december, 2026 and give me a random number between 3 and 73'
+        
+async def main():
+    async with MCPAdapter({"mcpServers": SERVERS}) as adapter:
+        tools = await adapter.list_tools()
 
-        if not getattr(response, "tool_calls", None):
-            print('LLM Reply: ', response.content)
-            return
+        tool_available = {tool.name: tool for tool in tools}
 
-        tool_messages =[]
-        for tc in response.tool_calls:
-            selected_tool = tc['name']
-            selected_tool_args = tc['args']
-            selected_tool_id = tc['id']
+        llm = ChatGroq(model='openai/gpt-oss-20b')
+        llm_with_tools = llm.bind_tools(tools)
 
-            result = await tool_available[selected_tool].ainvoke(selected_tool_args)
+        prompt = 'roll me a dice, add me an expense of 100rs for grocery for 20 december, 2026 and give me a random number between 3 and 73'
 
-            tool_messages.append(
-                ToolMessage(tool_call_id = selected_tool_id, content = json.dumps(result, default=str))
-            )
+        messages = [("human", prompt)]
 
-        final_response = await llm_with_tools.ainvoke(
-            [prompt, response, *tool_messages]
-        )
-        print('Final Response: ', final_response)
+        while True:
+            response = await llm_with_tools.ainvoke(messages)
+            messages.append(response)
+
+            if not response.tool_calls:
+                print("Final Response:", response.content)
+                break
+
+            for tc in response.tool_calls:
+                selected_tool = tc['name']
+                result = await tool_available[selected_tool].ainvoke(tc['args'])
+
+                messages.append(
+                    ToolMessage(
+                        tool_call_id=tc['id'],
+                        content=json.dumps(result, default=str)
+                    )
+                )
+
+
 
 
 
