@@ -17,6 +17,16 @@ SERVERS = {
             "run",
             "C:/Users/krish/OneDrive/Desktop/MCP-Learning/src/mcp_learning/__init__.py"
         ]
+    },
+    'ExpenseTracker':{
+        "transport": 'stdio',
+        'command': 'C:/Users/krish/AppData/Local/Programs/Python/Python312/Scripts/uv.exe',
+        'args':[
+            "run",
+            "fastmcp",
+            "run",
+            "C:/Users/krish/OneDrive/Desktop/MCP-Learning/expense_tracker_server.py"
+            ]
     }
 }
 
@@ -31,12 +41,12 @@ async def main():
         tool_available ={}
         for tool in tools:
             tool_available[tool.name] = tool
-        # print(tool_names)
+        # print(tool_available)
 
         llm = ChatGroq(model='openai/gpt-oss-20b')
         llm_with_tools = llm.bind_tools(tools)
 
-        prompt = 'roll me a dice and tell me the number'
+        prompt = 'roll me a dice and tell me the number and summarize my expenses in november'
         response = await llm_with_tools.ainvoke(prompt)
         # print(response)
 
