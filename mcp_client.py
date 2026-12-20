@@ -42,20 +42,6 @@ async def main():
         tools = await adapter.list_tools()
 
         # creating a dictionary for tool lookup
-        tool_available ={}
-        for tool in tools:
-            tool_available[tool.name] = tool
-        # print(tool_available)
-
-        llm = ChatGroq(model='openai/gpt-oss-20b')
-        llm_with_tools = llm.bind_tools(tools)
-
-        prompt = 'roll me a dice, add me an expense of 100rs for grocery for 20 december, 2026 and give me a random number between 3 and 73'
-        
-async def main():
-    async with MCPAdapter({"mcpServers": SERVERS}) as adapter:
-        tools = await adapter.list_tools()
-
         tool_available = {tool.name: tool for tool in tools}
 
         llm = ChatGroq(model='openai/gpt-oss-20b')
@@ -83,7 +69,6 @@ async def main():
                         content=json.dumps(result, default=str)
                     )
                 )
-
 
 
 
